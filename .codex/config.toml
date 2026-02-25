@@ -1,0 +1,7 @@
+personality = "pragmatic"
+
+[projects.'\\?\D:\Projects\codex\codex-rs']
+trust_level = "trusted"
+
+[windows]
+sandbox = "unelevated"
