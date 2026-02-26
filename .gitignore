@@ -91,3 +91,6 @@ CHANGELOG.ignore.md
 __pycache__/
 *.pyc
 
+# Codex personal files
+.codex/
+test_zhipu.py
