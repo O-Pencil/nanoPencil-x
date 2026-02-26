@@ -1198,7 +1198,6 @@ impl ModelClientSession {
             let mut current_content = String::new();
             let mut response_id = None;
             let mut item_id = 0;
-            let mut first_content_sent = false;
 
             // Use eventsource_stream to parse SSE
             let mut es_stream = stream.eventsource();
@@ -1247,58 +1246,26 @@ impl ModelClientSession {
                                             delta.get("content").and_then(|c| c.as_str())
                                         {
                                             current_content.push_str(content);
-                                            // Write debug log to file for easier debugging
-                                            use std::io::Write;
-                                            if let Ok(mut file) = std::fs::OpenOptions::new()
-                                                .create(true)
-                                                .append(true)
-                                                .open("codex-debug.log")
-                                            {
-                                                let _ = writeln!(file, "Content chunk: len={}, first_sent={}", content.len(), first_content_sent);
-                                            }
-
-                                            if !first_content_sent {
-                                                // First content chunk - create and send the item
-                                                first_content_sent = true;
-                                                item_id += 1;
-                                                let item = ResponseItem::Message {
-                                                    id: Some(format!("chatcmpl-{}", item_id)),
-                                                    role: "assistant".to_string(),
-                                                    content: vec![ContentItem::OutputText {
-                                                        text: current_content.clone(),
-                                                    }],
-                                                    end_turn: None,
-                                                    phase: None,
-                                                };
-                                                items_added.push(item.clone());
-                                                // Write debug log to file
-                                                use std::io::Write;
-                                                if let Ok(mut file) = std::fs::OpenOptions::new()
-                                                    .create(true)
-                                                    .append(true)
-                                                    .open("codex-debug.log")
-                                                {
-                                                    let _ = writeln!(file, "Sending first OutputItemDone: item_id={}", item_id);
-                                                }
-                                                let _ = tx_event
-                                                    .send(Ok(ResponseEvent::OutputItemDone(item)))
-                                                    .await;
-                                            } else {
-                                                // Subsequent chunks - update the existing item by replacing it
-                                                if let Some(last_item) = items_added.pop() {
-                                                    let new_item = match last_item {
-                                                        ResponseItem::Message { id, role, mut content, end_turn, phase } => {
-                                                            if let Some(ContentItem::OutputText { text, .. }) = content.last_mut() {
-                                                                text.push_str(&current_content);
-                                                            }
-                                                            ResponseItem::Message { id, role, content, end_turn, phase }
-                                                        }
-                                                        other => other,
-                                                    };
-                                                    items_added.push(new_item);
-                                                }
-                                            }
                                         }
+
+                                        // Build and send ResponseItem for each delta (with accumulated content)
+                                        if !current_content.is_empty() || delta.get("content").is_some() {
+                                            item_id += 1;
+                                            let item = ResponseItem::Message {
+                                                id: Some(format!("chatcmpl-{}", item_id)),
+                                                role: "assistant".to_string(),
+                                                content: vec![ContentItem::OutputText {
+                                                    text: current_content.clone(),
+                                                }],
+                                                end_turn: None,
+                                                phase: None,
+                                            };
+                                            items_added.push(item.clone());
+                                            let _ = tx_event
+                                                .send(Ok(ResponseEvent::OutputItemDone(item)))
+                                                .await;
+                                        }
+                                        // Note: Empty content chunks are skipped to avoid sending empty messages
 
                                         // Extract reasoning_content (for models that support it)
                                         if let Some(reasoning) =
