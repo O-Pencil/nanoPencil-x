@@ -1,0 +1,41 @@
+{
+    "glm": {
+        "endpoint": "/chat/completions",
+        "requestFlow": [
+            "chatcompletions格式",
+            "OpenAiToAnthropicTransformer",
+            "anthropic格式",
+            "发送给GLM API"
+        ],
+        "responseFlow": [
+            "GLM API响应（chatcompletions格式）",
+            "AnthropicToOpenAiResponseTransformer",
+            "GLMTransformer",
+            "openai 格式"
+        ]
+    },
+    "minimax": {
+        "endpoint": "/chat/completions",
+        "requestFlow": [
+            "chatcompletions格式",
+            "minimaxTransformer(转换Tool格式)",
+            "chatcompletions格式",
+            "发送给Minimax API"
+        ],
+        "responseFlow": [
+            "Minimax API响应",
+            "直接使用（chatcompletions格式），不需要转换"
+        ]
+    },
+    "QWEN": {
+        "endpoint": "/chat/completions 或 /v1",
+        "requestFlow": [
+            "chatcompletions格式",
+            "直接发送给QWEN API（无需转换）"
+        ],
+        "responseFlow": [
+            "QWEN API响应",
+            "根据 wire_api 选择转换器"
+        ]
+    }
+}
