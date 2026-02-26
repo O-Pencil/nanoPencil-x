@@ -93,4 +93,5 @@ __pycache__/
 
 # Codex personal files
 .codex/
+!.codex/config.toml
 test_zhipu.py

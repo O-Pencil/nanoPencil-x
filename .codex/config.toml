@@ -1,4 +1,46 @@
+# Codex 配置文件
+# 必须在 [model_providers] sections 之前定义
+model_provider = "minimax"
 personality = "pragmatic"
+sandbox = "read-only"
+
+[model_providers.zhipu]
+name = "Zhipu"
+base_url = "https://open.bigmodel.cn/api/coding/paas/v4"
+env_key = "ZHIPU_API_KEY"
+wire_api = "anthropic"
+requires_openai_auth = false
+models = ["glm-4.7"]
+
+[model_providers.minimax]
+name = "Minimax"
+base_url = "https://api.minimaxi.com/v1"
+env_key = "MINIMAX_API_KEY"
+wire_api = "chatcompletions"
+requires_openai_auth = false
+models = ["codex-MiniMax-M2.5"]
+
+[model_providers.qwen]
+name = "Qwen"
+base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+env_key = "DASHSCOPE_API_KEY"
+wire_api = "chatcompletions"
+requires_openai_auth = false
+
+[model_providers.openai]
+name = "OpenAI"
+base_url = "https://api.openai.com/v1"
+wire_api = "responses"
+
+# 模型别名映射
+[model_aliases]
+gpt-4o = "MiniMax-M2.5"
+gpt-4 = "MiniMax-M2.5"
+gpt-3.5 = "MiniMax-M2.5"
+default = "MiniMax-M2.5"
+
+[projects.'\\?\D:\Projects\codex']
+trust_level = "trusted"
 
 [projects.'\\?\D:\Projects\codex\codex-rs']
 trust_level = "trusted"
